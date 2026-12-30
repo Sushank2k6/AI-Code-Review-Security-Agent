@@ -1,0 +1,84 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>AI Code Review Agent</title>
+<style>
+:root{--bg:#f4f6f9;--c:#fff;--t:#1b1f24;--p:#14213d;--b:#dde2ea}body{font:15px system-ui;margin:0;background:var(--bg);color:var(--t)}
+header{background:var(--p);color:#fff;padding:12px 22px;display:flex;justify-content:space-between;align-items:center}#mode{font-size:12px;padding:3px 10px;border-radius:10px;background:#ffffff25}
+main{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}.card{background:var(--c);border-radius:10px;padding:14px;box-shadow:0 1px 3px #0002;min-width:0}.wide{grid-column:1/-1}
+h3{margin:0 0 8px}button,select{padding:7px 13px;margin:4px 4px 0 0;border-radius:6px;border:1px solid var(--p);background:var(--p);color:#fff;cursor:pointer}button.s{background:#fff;color:var(--p)}button:disabled{opacity:.5}
+select{background:#fff;color:#000}textarea{width:100%;height:300px;font:13px monospace;box-sizing:border-box}
+.s1{padding:2px 8px;border-radius:10px;color:#fff;font-size:12px}.CRITICAL{background:#b00020}.HIGH{background:#e65100}.MEDIUM{background:#f9a825;color:#000}.LOW{background:#607d8b}
+pre{background:#10151c;color:#d6e2f0;padding:8px;overflow:auto;border-radius:6px;margin:6px 0;font-size:13px}.rec{border-left:4px solid #b00020;padding:8px 10px;margin:8px 0;background:#fafafa}
+.ln{display:flex;font:12px monospace;white-space:pre}.ln i{color:#888;width:36px;flex:none;font-style:normal;user-select:none}.bad{background:#ffd6d6}.view{max-height:320px;overflow:auto;border:1px solid var(--b);border-radius:6px}
+#chat{height:340px;overflow:auto;border:1px solid var(--b);border-radius:8px;padding:8px;background:#fbfcfe}.m{margin:8px 0;padding:8px 10px;border-radius:10px;max-width:92%;white-space:pre-wrap;word-wrap:break-word}.u{background:#dbe7ff;margin-left:auto}.a{background:#eef0f4}.err{background:#ffe3e3}
+.codewrap{position:relative}.cp{position:absolute;right:6px;top:6px;font-size:11px;padding:2px 8px;margin:0}.chip{font-size:12px;background:#fff;color:var(--p)}.ok{color:#1b7f3b}.no{color:#b00020}
+@media(max-width:900px){main{grid-template-columns:1fr}}</style>
+<header><b>AI Code Review &amp; Security Analysis Agent</b><span id=mode>checking...</span></header>
+<main>
+<div class=card><h3>1. Submit code</h3><select id=lang></select><input type=file id=file><button class=s id=smp>Load sample</button>
+<textarea id=code placeholder="Paste code in any supported language..." spellcheck=false></textarea><button id=go>Analyze</button><span id=st></span></div>
+<div class=card><h3>2. Findings <span id=verdict></span></h3><div id=counts></div><div id=notes style="font-size:12px;color:#555"></div>
+<div class=view id=view hidden></div><div id=exp><button class=s id=b1 hidden>.md</button><button class=s id=b2 hidden>.json</button><button class=s id=b3 hidden>.html</button><button class=s id=b4 hidden>.pdf</button></div></div>
+<div class="card wide"><h3>3. Recommendations: wrong lines and corrected code</h3><div id=recs>Analyze code to see recommendations.</div>
+<div id=fixbox hidden><h3 style="margin-top:12px">Corrected file</h3><pre id=fixed></pre><button id=cpf>Copy corrected code</button><button id=dlf class=s>Download</button><button id=vf>Verify fix (re-analyze)</button><div id=vres></div></div></div>
+<div class="card wide" id="prsummary">
+<h3>4. PR Summary Agent</h3>
+<div style="font-size:13px;color:#555;margin-bottom:10px">Automatically creates a pull-request review summary from the code-analysis and security-agent findings. Analyze code to generate the summary.</div>
+<div id="prmeta" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><span class="chip">Waiting for analysis</span></div>
+<div id="prcounts" style="font-size:13px;color:#555;margin:6px 0">No review summary generated yet.</div>
+<pre id="prreport" style="white-space:pre-wrap;max-height:420px;overflow:auto">Your PR summary will appear here after code analysis.</pre>
+<div style="font-size:12px;color:#666">The verdict and scores are heuristic review indicators. Review findings and run project tests before merging.</div>
+</div>
+<div class="card wide"><h3>5. Ask the assistant</h3><div id=chat></div>
+<div id=chips></div><input id=q style="width:70%;padding:8px" placeholder="e.g. Help me fix the code / Explain finding #1 / What is CWE-89?"><button id=send>Send</button><button class=s id=clr>Clear</button></div>
+</main>
+<script>
+const $=i=>document.getElementById(i);let R=null,FN='',busy=false;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const api=(u,b)=>fetch(u,{method:b?'POST':'GET',headers:{'content-type':'application/json'},body:b?JSON.stringify(b):undefined}).then(async r=>({ok:r.ok,d:await r.json()}));
+function codeBlock(t){const w=el('div','codewrap'),p=el('pre',0,t),b=el('button','cp','Copy');b.onclick=()=>{navigator.clipboard.writeText(t);b.textContent='Copied'};w.append(p,b);return w}
+function rich(parent,text){text.split(/```\w*\n?/).forEach((part,i)=>{if(i%2){parent.append(codeBlock(part.replace(/\n$/,'')))}else if(part.trim()){const s=el('div',0);part.split(/\*\*(.+?)\*\*/).forEach((x,j)=>{const n=j%2?el('b',0,x):document.createTextNode(x);s.append(n)});parent.append(s)}})}
+function msg(role,text,cls){const m=el('div','m '+(role=='u'?'u':'a')+(cls?' '+cls:''));role=='u'?m.textContent=text:rich(m,text);$('chat').append(m);$('chat').scrollTop=1e9;return m}
+api('/api/status').then(({d})=>{$('mode').textContent=d.mode=='llm'?'LLM: '+d.provider:'Offline mode (no API key)';$('mode').title=d.privacy+' Retrieval: '+d.retrieval});
+function renderPRSummary(){
+ if(!R)return;
+ const c=R.counts||{};
+ const pill=(label,value)=>{const x=el('span','chip',label+': '+value);x.style.padding='5px 9px';x.style.border='1px solid var(--b)';x.style.borderRadius='14px';return x};
+ $('prmeta').replaceChildren(
+   pill('Verdict',R.verdict||'Not available'),
+   pill('Total findings',c.total_findings??(R.findings||[]).length),
+   pill('Security score',(c.security_score??'—')+'/100'),
+   pill('Quality score',(c.quality_score??'—')+'/100')
+ );
+ $('prcounts').textContent=`Security findings: ${c.security_findings??'—'} | Code-quality findings: ${c.quality_findings??'—'} | Critical: ${c.CRITICAL||0} | High: ${c.HIGH||0} | Medium: ${c.MEDIUM||0} | Low: ${c.LOW||0}`;
+ $('prreport').textContent=R.summary_md||'The PR Summary Agent did not return a summary.';
+}
+
+api('/api/languages').then(({d})=>{$('lang').replaceChildren(...[['auto','auto-detect'],...d.map(l=>[l.id,l.id+' - '+l.support])].map(([v,t])=>{const o=el('option',0,t);o.value=v;return o}))});
+$('smp').onclick=()=>api('/api/sample').then(({d})=>{$('code').value=d.code;FN='x.py';$('lang').value='auto'});
+$('file').onchange=e=>{const f=e.target.files[0];if(f){FN=f.name;$('lang').value='auto';f.text().then(t=>$('code').value=t)}};
+$('go').onclick=async()=>{$('st').textContent=' analyzing...';const{d}=await api('/api/analyze',{code:$('code').value,language:$('lang').value,filename:FN});$('st').textContent='';
+ if(d.error){$('counts').replaceChildren(el('b','no',d.error));return}R=d;render();renderPRSummary();$('chat').replaceChildren();msg('a','Analysis done. Ask me anything about your code, e.g. "Help me fix the code".')};
+function render(){const d=R;$('verdict').textContent='Verdict: '+d.verdict+' | Security '+d.counts.security_score+'/100 | Quality '+d.counts.quality_score+'/100';
+ $('counts').replaceChildren(...['CRITICAL','HIGH','MEDIUM','LOW'].map(k=>el('span','s1 '+k,k+' '+(d.counts[k]||0))));$('notes').textContent=(d.notes||[]).join(' | ');
+ ['b1','b2','b3','b4'].forEach(i=>$(i).hidden=false);$('fixbox').hidden=false;$('fixed').textContent=d.corrected_code;$('vres').replaceChildren();
+ showView([]);
+ $('recs').replaceChildren(...(d.findings.length?d.findings.map(f=>{const c=el('div','rec');const h=el('div');h.append(el('span','s1 '+f.severity,f.severity),el('b',0,` #${f.id} ${f.title} `),el('small',0,`(${f.confidence} confidence ${f.cwe||''} ${f.owasp||''})`));
+  c.append(h,el('div',0,'Wrong line(s): '+Object.keys(f.wrong_lines).join(', ')));c.append(codeBlock(Object.entries(f.wrong_lines).map(([k,v])=>k+': '+v).join('\n')));
+  const fx=Object.values(f.fixed_lines||{}).flatMap(v=>v==null?[]:Array.isArray(v)?v:[v]);
+  if(f.fix_status=='auto'){c.append(el('b','ok','Corrected code:'),codeBlock(fx.join('\n')||'(line removed)'),el('small',0,f.caveat))}
+  else c.append(el('b','no','No safe automatic edit. '),el('span',0,f.guidance||''),...(f.after?[codeBlock(f.after)]:[]));
+  c.onclick=()=>showView(Object.keys(f.wrong_lines).map(Number));return c}):[el('div',0,'No findings.')]))}
+function showView(bad){const v=$('view');v.hidden=false;v.replaceChildren(...R.corrected_code!=null?$('code').value.split('\n').map((t,i)=>{const r=el('div','ln'+(bad.includes(i+1)?' bad':''));r.append(el('i',0,i+1),el('span',0,t));return r}):[]);const b=v.querySelector('.bad');if(b)b.scrollIntoView({block:'center'})}
+$('cpf').onclick=()=>navigator.clipboard.writeText(R.corrected_code);
+$('dlf').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([R.corrected_code]));a.download='corrected_'+(FN||'code.txt');a.click()};
+$('vf').onclick=async()=>{const{ok,d}=await api('/api/verify',{session_id:R.session_id});const o=$('vres');o.replaceChildren();if(!ok){o.append(el('b','no',d.error));return}
+ const L=(t,xs,c)=>{o.append(el('div',c,t+' ('+xs.length+')'),...xs.map(x=>el('div',0,`  #${x.id} [${x.severity}] ${x.title} (line ${x.line})`)))};
+ L('Resolved',d.resolved,'ok');L('Remaining',d.remaining,'no');L('Newly introduced',d.introduced,'no');o.append(el('b',0,`Security ${d.before.score} -> ${d.after.score}; ${d.before.verdict} -> ${d.after.verdict}. ${d.checked}`))};
+async function dl(t){let b;if(t=='html'){b=await(await fetch('/api/report.html',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({summary_md:R.summary_md})})).blob()}else if(t=='pdf'||t=='json'){const r=await fetch('/api/report.'+t,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session_id:R.session_id})});if(!r.ok){const e=await r.json();throw new Error(e.error||'Report export failed')}b=await r.blob()}else b=new Blob([t=='md'?R.summary_md:JSON.stringify(R,null,2)]);const a=el('a');a.href=URL.createObjectURL(b);a.download='review.'+t;a.click();URL.revokeObjectURL(a.href)}
+$('b1').onclick=()=>dl('md');$('b2').onclick=()=>dl('json');$('b3').onclick=()=>dl('html');$('b4').onclick=()=>dl('pdf');
+async function ask(t){t=(t||$('q').value).trim();if(!t||busy)return;if(!R){msg('a','Analyze some code first.','err');return}busy=true;$('send').disabled=true;$('q').value='';msg('u',t);const w=msg('a','Thinking...');
+ try{const{d}=await api('/api/chat',{session_id:R.session_id,question:t});w.remove();const m=msg('a',d.answer);if(d.notice)m.append(el('div','no',d.notice));if(d.sources&&d.sources.length)m.append(el('small',0,'Sources: '+d.sources.join('; ')));m.append(el('small',0,'  ['+d.mode+']'))}
+ catch(e){w.remove();msg('a','Request failed: '+e,'err')}busy=false;$('send').disabled=false}
+$('send').onclick=()=>ask();$('q').onkeydown=e=>{if(e.key=='Enter')ask()};
+$('clr').onclick=()=>$('chat').replaceChildren();
+$('chips').replaceChildren(...['Help me fix the code','Fix all critical vulnerabilities','Explain finding #1','Which vulnerability is most dangerous?','What is CWE-89?','Show the corrected file','Are there vulnerabilities remaining?'].map(t=>{const b=el('button','s chip',t);b.onclick=()=>ask(t);return b}));
+</script></html>

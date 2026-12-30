@@ -1,0 +1,10 @@
+[
+  {"id":"py-sqli-vuln","language":"python","expected_rules":["sqli"],"code":"import sqlite3\ndef get_user(uid):\n    cur = sqlite3.connect(':memory:').cursor()\n    cur.execute('SELECT * FROM users WHERE id = ' + uid)\n"},
+  {"id":"py-eval-vuln","language":"python","expected_rules":["eval"],"code":"def run(user_input):\n    return eval(user_input)\n"},
+  {"id":"py-pickle-vuln","language":"python","expected_rules":["deser"],"code":"import pickle\ndef load(data):\n    return pickle.loads(data)\n"},
+  {"id":"java-sqli-vuln","language":"java","expected_rules":["sqli"],"code":"class Demo { void find(String id) { Statement s = conn.createStatement(); s.executeQuery(\"SELECT * FROM users WHERE id=\" + id); } }\n"},
+  {"id":"js-xss-vuln","language":"javascript","expected_rules":["xss"],"code":"function show(userInput) { element.innerHTML = userInput; }\n"},
+  {"id":"py-safe-parameterized","language":"python","expected_rules":[],"code":"def get_user(cur, uid):\n    cur.execute('SELECT * FROM users WHERE id = ?', (uid,))\n"},
+  {"id":"js-safe-textcontent","language":"javascript","expected_rules":[],"code":"function show(userInput) { element.textContent = userInput; }\n"},
+  {"id":"java-safe-prepared","language":"java","expected_rules":[],"code":"class Demo { void find(String id) { PreparedStatement p = conn.prepareStatement(\"SELECT * FROM users WHERE id=?\"); p.setString(1, id); } }\n"}
+]

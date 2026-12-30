@@ -1,0 +1,5 @@
+# Optional deeper static-analysis tools. These are not required for core operation.
+bandit>=1.7
+pip-audit>=2.7
+semgrep>=1.80
+sentence-transformers>=3.0

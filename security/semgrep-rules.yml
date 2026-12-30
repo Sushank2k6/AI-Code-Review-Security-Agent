@@ -1,0 +1,31 @@
+rules:
+  - id: java-sql-injection-request-to-statement
+    languages: [java]
+    mode: taint
+    severity: ERROR
+    message: Untrusted request data reaches a SQL execution sink. Use PreparedStatement parameters.
+    metadata: {cwe: CWE-89, category: security}
+    pattern-sources:
+      - pattern: $REQ.getParameter(...)
+    pattern-sinks:
+      - pattern: $ST.executeQuery(...)
+      - pattern: $ST.executeUpdate(...)
+      - pattern: $ST.execute(...)
+  - id: java-insecure-deserialization
+    languages: [java]
+    severity: WARNING
+    message: Java native deserialization can execute attacker-controlled object graphs. Prefer a safe data format or strict serialization filters.
+    metadata: {cwe: CWE-502, category: security}
+    pattern: (new ObjectInputStream(...)).readObject()
+  - id: java-hardcoded-password
+    languages: [java]
+    severity: WARNING
+    message: Possible hardcoded password or API secret. Load secrets from an environment or secret manager.
+    metadata: {cwe: CWE-798, category: security}
+    pattern-regex: (?i)(password|passwd|secret|api[_-]?key)\s*=\s*"[^"\n]{4,}"
+  - id: javascript-untrusted-innerhtml
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Assigning a value to innerHTML can create XSS. Prefer textContent or safe templating.
+    metadata: {cwe: CWE-79, category: security}
+    pattern: $EL.innerHTML = $VALUE

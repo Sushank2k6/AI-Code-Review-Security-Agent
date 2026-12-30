@@ -1,0 +1,75 @@
+{
+  "corrected_code": "import java.sql.*;\npublic class Vulnerable {\n    String password = System.getenv(\"PASSWORD\");\n    void find(Statement st, String name) throws SQLException {\n        st.executeQuery(\"SELECT * FROM users WHERE name = '\" + name + \"'\");\n    }\n}\n",
+  "counts": {
+    "CRITICAL": 1,
+    "HIGH": 1,
+    "quality_findings": 0,
+    "quality_score": 100,
+    "security_findings": 2,
+    "security_score": 63,
+    "total_findings": 2
+  },
+  "diff": "--- original\n+++ corrected\n@@ -1,5 +1,5 @@\n import java.sql.*;\n public class Vulnerable {\n-    String password = \"admin123\";\n+    String password = System.getenv(\"PASSWORD\");\n     void find(Statement st, String name) throws SQLException {\n         st.executeQuery(\"SELECT * FROM users WHERE name = '\" + name + \"'\");",
+  "findings": [
+    {
+      "after": "PreparedStatement ps = conn.prepareStatement(\"SELECT * FROM t WHERE id = ?\");\nps.setInt(1, id);\nResultSet rs = ps.executeQuery();",
+      "agent": "Security",
+      "before": "stmt.executeQuery(\"... WHERE id=\" + id)",
+      "caveat": "",
+      "confidence": "Medium",
+      "cwe": "CWE-89",
+      "fix_status": "manual",
+      "fixed_lines": {},
+      "guidance": "SQL injection happens when user input is concatenated or formatted into a query string. Use parameterized queries or prepared statements with placeholders so input is always treated as data. Never build SQL with f-strings, format, percent or plus concatenation. Use an ORM safely and validate input.",
+      "id": 1,
+      "kb": "sqli",
+      "kind": "heuristic",
+      "line": 5,
+      "message": "st.executeQuery(\"SELECT * FROM users WHERE name = '\" + name + \"'\");",
+      "owasp": "A03 Injection",
+      "rule": "sqli",
+      "score": 9.5,
+      "severity": "CRITICAL",
+      "title": "SQL Injection",
+      "wrong_lines": {
+        "5": "        st.executeQuery(\"SELECT * FROM users WHERE name = '\" + name + \"'\");"
+      }
+    },
+    {
+      "after": "String password = System.getenv(\"APP_PASSWORD\");",
+      "agent": "Security",
+      "before": "String password = \"hunter2\";",
+      "caveat": "Secret read from the environment; rotate the leaked value.",
+      "confidence": "Medium",
+      "cwe": "CWE-798",
+      "fix_status": "auto",
+      "fixed_lines": {
+        "3": "    String password = System.getenv(\"PASSWORD\");"
+      },
+      "guidance": "Passwords, API keys and tokens must never be committed in source code. Load them from environment variables or a secrets manager such as Vault or AWS Secrets Manager, rotate leaked credentials immediately and scan history with a secret scanner.",
+      "id": 2,
+      "kb": "secrets",
+      "kind": "heuristic",
+      "line": 3,
+      "message": "String password = \"admin123\";",
+      "owasp": "A07 Auth Failures",
+      "rule": "secret",
+      "score": 7.5,
+      "severity": "HIGH",
+      "title": "Hardcoded Secret",
+      "wrong_lines": {
+        "3": "    String password = \"admin123\";"
+      }
+    }
+  ],
+  "language": "java",
+  "notes": [
+    "Language: java - Compiler-backed checks + pattern rules",
+    "Syntax verified with javac",
+    "javac performs parsing, symbol/type resolution and compilation diagnostics when a JDK is installed; security rules remain pattern-based and do not provide complete interprocedural taint analysis."
+  ],
+  "session_id": "b371843da5794b15a323b2dbfd2b5e10",
+  "summary_md": "# Pull Request Summary\n**Language:** java | **Lines reviewed:** 7 | **Verdict:** BLOCKED - CRITICAL SECURITY ISSUES\n**Security score:** 63/100 | **Code quality score:** 100/100\n\n> Scores are heuristic indicators for this prototype, not an industry-standard security rating.\n\n## Review overview\n- Total findings: 2\n- Security findings: 2\n- Code-quality findings: 0\n\n## Severity breakdown\n- CRITICAL: 1\n- HIGH: 1\n- MEDIUM: 0\n- LOW: 0\n\n## Findings\n### [CRITICAL] SQL Injection\n- Location: line 5 | Agent: Security | Confidence: Medium\n- Classification: CWE-89 | A03 Injection\nst.executeQuery(\"SELECT * FROM users WHERE name = '\" + name + \"'\");\n\nSuggested remediation:\n```\nPreparedStatement ps = conn.prepareStatement(\"SELECT * FROM t WHERE id = ?\");\nps.setInt(1, id);\nResultSet rs = ps.executeQuery();\n```\n\n### [HIGH] Hardcoded Secret\n- Location: line 3 | Agent: Security | Confidence: Medium\n- Classification: CWE-798 | A07 Auth Failures\nString password = \"admin123\";\n\nSuggested remediation:\n```\nString password = System.getenv(\"APP_PASSWORD\");\n```\n\n## Recommended merge priorities\n1. Resolve all CRITICAL and HIGH security findings before merging.\n2. Review MEDIUM findings and validate the proposed remediation.\n3. Schedule LOW-severity improvements as appropriate.\n4. Run the project's tests and review every code change before merging.",
+  "support": "Compiler-backed checks + pattern rules",
+  "verdict": "BLOCKED - CRITICAL SECURITY ISSUES"
+}

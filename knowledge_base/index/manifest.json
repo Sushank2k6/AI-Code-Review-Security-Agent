@@ -1,0 +1,6 @@
+{
+  "updated_at": "2026-12-23T11:39:09Z",
+  "documents": 20,
+  "embedding_backend": "local-hash",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2"
+}

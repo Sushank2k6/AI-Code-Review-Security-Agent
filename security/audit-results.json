@@ -1,0 +1,20 @@
+{
+  "checks": [
+    {
+      "tool": "bandit",
+      "status": "NOT_INSTALLED",
+      "passed": null
+    },
+    {
+      "tool": "pip-audit",
+      "status": "NOT_INSTALLED",
+      "passed": null
+    },
+    {
+      "tool": "semgrep",
+      "status": "NOT_INSTALLED",
+      "passed": null
+    }
+  ],
+  "note": "Missing tools are not treated as passes. Review all findings manually."
+}

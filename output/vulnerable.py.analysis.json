@@ -1,0 +1,243 @@
+{
+  "corrected_code": "import json\nimport os, hashlib, pickle\nAPI_KEY = os.environ.get(\"API_KEY\", \"\")\n\ndef get_user(cursor, name):\n    cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,))\n\ndef show(filename):\n    os.system(\"cat \" + filename)\n\ndef load(blob):\n    return json.loads(blob)\n\ndef hash_pw(password):\n    return hashlib.sha256(password.encode()).hexdigest()\n",
+  "counts": {
+    "CRITICAL": 2,
+    "HIGH": 2,
+    "LOW": 4,
+    "MEDIUM": 1,
+    "quality_findings": 4,
+    "quality_score": 96,
+    "security_findings": 5,
+    "security_score": 21,
+    "total_findings": 9
+  },
+  "diff": "--- original\n+++ corrected\n@@ -1,7 +1,8 @@\n+import json\n import os, hashlib, pickle\n-API_KEY = \"demo-not-a-real-key-123\"\n+API_KEY = os.environ.get(\"API_KEY\", \"\")\n \n def get_user(cursor, name):\n-    cursor.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")\n+    cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,))\n \n def show(filename):\n@@ -9,7 +10,7 @@\n \n def load(blob):\n-    return pickle.loads(blob)\n+    return json.loads(blob)\n \n def hash_pw(password):\n-    return hashlib.md5(password.encode()).hexdigest()\n+    return hashlib.sha256(password.encode()).hexdigest()\n ",
+  "findings": [
+    {
+      "after": "cur.execute(\"SELECT * FROM users WHERE id = %s\", (uid,))",
+      "agent": "Security",
+      "before": "cur.execute(\"SELECT * FROM users WHERE id = %s\" % uid)",
+      "caveat": "Values are bound as parameters ('%s' placeholder; use '%s' for psycopg2/MySQL, '?' for sqlite3). Query logic unchanged.",
+      "confidence": "Medium",
+      "cwe": "CWE-89",
+      "fix_status": "auto",
+      "fixed_lines": {
+        "5": "    cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,))"
+      },
+      "guidance": "SQL injection happens when user input is concatenated or formatted into a query string. Use parameterized queries or prepared statements with placeholders so input is always treated as data. Never build SQL with f-strings, format, percent or plus concatenation. Use an ORM safely and validate input.",
+      "id": 1,
+      "kb": "sqli",
+      "kind": "heuristic",
+      "line": 5,
+      "message": "cursor.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")",
+      "owasp": "A03 Injection",
+      "rule": "sqli",
+      "score": 9.5,
+      "severity": "CRITICAL",
+      "title": "SQL Injection",
+      "wrong_lines": {
+        "5": "    cursor.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")"
+      }
+    },
+    {
+      "after": "subprocess.run([\"ping\", \"-c\", \"1\", host], check=True)",
+      "agent": "Security",
+      "before": "os.system(\"ping \" + host)",
+      "caveat": "",
+      "confidence": "High",
+      "cwe": "CWE-78",
+      "fix_status": "manual",
+      "fixed_lines": {},
+      "guidance": "Passing user input to os.system, shell=True or Runtime.exec lets attackers run arbitrary commands. Use subprocess with an argument list, shell=False, allow-list validation, and avoid invoking a shell at all where possible.",
+      "id": 2,
+      "kb": "cmdi",
+      "kind": "heuristic",
+      "line": 8,
+      "message": "os.system(\"cat \" + filename)",
+      "owasp": "A03 Injection",
+      "rule": "cmdi",
+      "score": 9.5,
+      "severity": "CRITICAL",
+      "title": "Command Injection",
+      "wrong_lines": {
+        "8": "    os.system(\"cat \" + filename)"
+      }
+    },
+    {
+      "after": "API_KEY = os.environ[\"API_KEY\"]",
+      "agent": "Security",
+      "before": "API_KEY = \"sk-12345\"",
+      "caveat": "Secret moved to an environment variable; rotate the leaked value.",
+      "confidence": "Medium",
+      "cwe": "CWE-798",
+      "fix_status": "auto",
+      "fixed_lines": {
+        "2": "API_KEY = os.environ.get(\"API_KEY\", \"\")"
+      },
+      "guidance": "Passwords, API keys and tokens must never be committed in source code. Load them from environment variables or a secrets manager such as Vault or AWS Secrets Manager, rotate leaked credentials immediately and scan history with a secret scanner.",
+      "id": 3,
+      "kb": "secrets",
+      "kind": "heuristic",
+      "line": 2,
+      "message": "API_KEY = \"demo-not-a-real-key-123\"",
+      "owasp": "A07 Auth Failures",
+      "rule": "secret",
+      "score": 7.5,
+      "severity": "HIGH",
+      "title": "Hardcoded Secret",
+      "wrong_lines": {
+        "2": "API_KEY = \"demo-not-a-real-key-123\""
+      }
+    },
+    {
+      "after": "json.loads(data)  # only valid if the payload is plain JSON; otherwise sign and validate it",
+      "agent": "Security",
+      "before": "pickle.loads(data)",
+      "caveat": "Valid only if the data is plain JSON; otherwise sign and validate the payload.",
+      "confidence": "High",
+      "cwe": "CWE-502",
+      "fix_status": "auto",
+      "fixed_lines": {
+        "11": "    return json.loads(blob)"
+      },
+      "guidance": "Pickle, yaml.load and Java ObjectInputStream can execute code while deserializing untrusted data. Use JSON, yaml.safe_load, or Java serialization filters and signed payloads.",
+      "id": 4,
+      "kb": "deser",
+      "kind": "heuristic",
+      "line": 11,
+      "message": "return pickle.loads(blob)",
+      "owasp": "A08 Integrity Failures",
+      "rule": "deser",
+      "score": 7.5,
+      "severity": "HIGH",
+      "title": "Insecure Deserialization",
+      "wrong_lines": {
+        "11": "    return pickle.loads(blob)"
+      }
+    },
+    {
+      "after": "bcrypt.hashpw(pw, bcrypt.gensalt())  # or hashlib.sha256 for integrity checks",
+      "agent": "Security",
+      "before": "hashlib.md5(pw).hexdigest()",
+      "caveat": "For passwords use bcrypt/argon2, not a bare hash.",
+      "confidence": "High",
+      "cwe": "CWE-328",
+      "fix_status": "auto",
+      "fixed_lines": {
+        "14": "    return hashlib.sha256(password.encode()).hexdigest()"
+      },
+      "guidance": "MD5 and SHA-1 are broken for security use. Hash passwords with bcrypt, scrypt or argon2 with a salt, and use SHA-256 or stronger for integrity. Use TLS and never disable certificate verification.",
+      "id": 5,
+      "kb": "crypto",
+      "kind": "heuristic",
+      "line": 14,
+      "message": "return hashlib.md5(password.encode()).hexdigest()",
+      "owasp": "A02 Crypto Failures",
+      "rule": "crypto",
+      "score": 5.0,
+      "severity": "MEDIUM",
+      "title": "Weak Hash Algorithm",
+      "wrong_lines": {
+        "14": "    return hashlib.md5(password.encode()).hexdigest()"
+      }
+    },
+    {
+      "agent": "CodeAnalysis",
+      "caveat": "",
+      "confidence": "Medium",
+      "cwe": "",
+      "fix_status": "manual",
+      "fixed_lines": {},
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "id": 6,
+      "kb": "smell",
+      "kind": "potential",
+      "line": 4,
+      "message": "Add a short docstring.",
+      "owasp": "",
+      "rule": "no-docstring",
+      "score": 2.0,
+      "severity": "LOW",
+      "title": "Function 'get_user' has no docstring",
+      "wrong_lines": {
+        "4": "def get_user(cursor, name):"
+      }
+    },
+    {
+      "agent": "CodeAnalysis",
+      "caveat": "",
+      "confidence": "Medium",
+      "cwe": "",
+      "fix_status": "manual",
+      "fixed_lines": {},
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "id": 7,
+      "kb": "smell",
+      "kind": "potential",
+      "line": 7,
+      "message": "Add a short docstring.",
+      "owasp": "",
+      "rule": "no-docstring",
+      "score": 2.0,
+      "severity": "LOW",
+      "title": "Function 'show' has no docstring",
+      "wrong_lines": {
+        "7": "def show(filename):"
+      }
+    },
+    {
+      "agent": "CodeAnalysis",
+      "caveat": "",
+      "confidence": "Medium",
+      "cwe": "",
+      "fix_status": "manual",
+      "fixed_lines": {},
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "id": 8,
+      "kb": "smell",
+      "kind": "potential",
+      "line": 10,
+      "message": "Add a short docstring.",
+      "owasp": "",
+      "rule": "no-docstring",
+      "score": 2.0,
+      "severity": "LOW",
+      "title": "Function 'load' has no docstring",
+      "wrong_lines": {
+        "10": "def load(blob):"
+      }
+    },
+    {
+      "agent": "CodeAnalysis",
+      "caveat": "",
+      "confidence": "Medium",
+      "cwe": "",
+      "fix_status": "manual",
+      "fixed_lines": {},
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "id": 9,
+      "kb": "smell",
+      "kind": "potential",
+      "line": 13,
+      "message": "Add a short docstring.",
+      "owasp": "",
+      "rule": "no-docstring",
+      "score": 2.0,
+      "severity": "LOW",
+      "title": "Function 'hash_pw' has no docstring",
+      "wrong_lines": {
+        "13": "def hash_pw(password):"
+      }
+    }
+  ],
+  "language": "python",
+  "notes": [
+    "Language: python - Full (AST + rules)",
+    "Syntax verified with Python ast",
+    "AST analysis, cross-line SQL taint, optional Bandit."
+  ],
+  "session_id": "739ca161715b4c05885ed8461bc46524",
+  "summary_md": "# Pull Request Summary\n**Language:** python | **Lines reviewed:** 14 | **Verdict:** BLOCKED - CRITICAL SECURITY ISSUES\n**Security score:** 21/100 | **Code quality score:** 96/100\n\n> Scores are heuristic indicators for this prototype, not an industry-standard security rating.\n\n## Review overview\n- Total findings: 9\n- Security findings: 5\n- Code-quality findings: 4\n\n## Severity breakdown\n- CRITICAL: 2\n- HIGH: 2\n- MEDIUM: 1\n- LOW: 4\n\n## Findings\n### [CRITICAL] SQL Injection\n- Location: line 5 | Agent: Security | Confidence: Medium\n- Classification: CWE-89 | A03 Injection\ncursor.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")\n\nSuggested remediation:\n```\ncur.execute(\"SELECT * FROM users WHERE id = %s\", (uid,))\n```\n\n### [CRITICAL] Command Injection\n- Location: line 8 | Agent: Security | Confidence: High\n- Classification: CWE-78 | A03 Injection\nos.system(\"cat \" + filename)\n\nSuggested remediation:\n```\nsubprocess.run([\"ping\", \"-c\", \"1\", host], check=True)\n```\n\n### [HIGH] Hardcoded Secret\n- Location: line 2 | Agent: Security | Confidence: Medium\n- Classification: CWE-798 | A07 Auth Failures\nAPI_KEY = \"demo-not-a-real-key-123\"\n\nSuggested remediation:\n```\nAPI_KEY = os.environ[\"API_KEY\"]\n```\n\n### [HIGH] Insecure Deserialization\n- Location: line 11 | Agent: Security | Confidence: High\n- Classification: CWE-502 | A08 Integrity Failures\nreturn pickle.loads(blob)\n\nSuggested remediation:\n```\njson.loads(data)  # only valid if the payload is plain JSON; otherwise sign and validate it\n```\n\n### [MEDIUM] Weak Hash Algorithm\n- Location: line 14 | Agent: Security | Confidence: High\n- Classification: CWE-328 | A02 Crypto Failures\nreturn hashlib.md5(password.encode()).hexdigest()\n\nSuggested remediation:\n```\nbcrypt.hashpw(pw, bcrypt.gensalt())  # or hashlib.sha256 for integrity checks\n```\n\n### [LOW] Function 'get_user' has no docstring\n- Location: line 4 | Agent: CodeAnalysis | Confidence: Medium\n- Classification: N/A | N/A\nAdd a short docstring.\n\n### [LOW] Function 'show' has no docstring\n- Location: line 7 | Agent: CodeAnalysis | Confidence: Medium\n- Classification: N/A | N/A\nAdd a short docstring.\n\n### [LOW] Function 'load' has no docstring\n- Location: line 10 | Agent: CodeAnalysis | Confidence: Medium\n- Classification: N/A | N/A\nAdd a short docstring.\n\n### [LOW] Function 'hash_pw' has no docstring\n- Location: line 13 | Agent: CodeAnalysis | Confidence: Medium\n- Classification: N/A | N/A\nAdd a short docstring.\n\n## Recommended merge priorities\n1. Resolve all CRITICAL and HIGH security findings before merging.\n2. Review MEDIUM findings and validate the proposed remediation.\n3. Schedule LOW-severity improvements as appropriate.\n4. Run the project's tests and review every code change before merging.",
+  "support": "Full (AST + rules)",
+  "verdict": "BLOCKED - CRITICAL SECURITY ISSUES"
+}

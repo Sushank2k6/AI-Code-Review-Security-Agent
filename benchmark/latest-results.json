@@ -1,0 +1,117 @@
+{
+  "fixture_count": 8,
+  "tp": 5,
+  "fp": 0,
+  "fn": 0,
+  "tn": 3,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "false_positive_rate_on_clean_fixtures": 0.0,
+  "fixture_pass_rate": 1.0,
+  "warning": "Tiny hand-authored regression set; metrics are not representative real-world accuracy.",
+  "results": [
+    {
+      "id": "py-sqli-vuln",
+      "expected": [
+        "sqli"
+      ],
+      "observed": [
+        "sqli"
+      ],
+      "true_positive": [
+        "sqli"
+      ],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "py-eval-vuln",
+      "expected": [
+        "eval"
+      ],
+      "observed": [
+        "eval"
+      ],
+      "true_positive": [
+        "eval"
+      ],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "py-pickle-vuln",
+      "expected": [
+        "deser"
+      ],
+      "observed": [
+        "deser"
+      ],
+      "true_positive": [
+        "deser"
+      ],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "java-sqli-vuln",
+      "expected": [
+        "sqli"
+      ],
+      "observed": [
+        "sqli"
+      ],
+      "true_positive": [
+        "sqli"
+      ],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "js-xss-vuln",
+      "expected": [
+        "xss"
+      ],
+      "observed": [
+        "xss"
+      ],
+      "true_positive": [
+        "xss"
+      ],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "py-safe-parameterized",
+      "expected": [],
+      "observed": [],
+      "true_positive": [],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "js-safe-textcontent",
+      "expected": [],
+      "observed": [],
+      "true_positive": [],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    },
+    {
+      "id": "java-safe-prepared",
+      "expected": [],
+      "observed": [],
+      "true_positive": [],
+      "false_negative": [],
+      "unexpected": [],
+      "pass": true
+    }
+  ]
+}

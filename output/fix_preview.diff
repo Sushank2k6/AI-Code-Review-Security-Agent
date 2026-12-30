@@ -1,0 +1,23 @@
+--- original
++++ corrected
+@@ -1,7 +1,8 @@
++import json
+ import os, hashlib, pickle
+-API_KEY = "demo-not-a-real-key-123"
++API_KEY = os.environ.get("API_KEY", "")
+ 
+ def get_user(cursor, name):
+-    cursor.execute("SELECT * FROM users WHERE name = '" + name + "'")
++    cursor.execute("SELECT * FROM users WHERE name = %s", (name,))
+ 
+ def show(filename):
+@@ -9,7 +10,7 @@
+ 
+ def load(blob):
+-    return pickle.loads(blob)
++    return json.loads(blob)
+ 
+ def hash_pw(password):
+-    return hashlib.md5(password.encode()).hexdigest()
++    return hashlib.sha256(password.encode()).hexdigest()
+ 

@@ -1,0 +1,162 @@
+[
+  {
+    "text": "SQL injection happens when user input is concatenated or formatted into a query string. Use parameterized queries or prepared statements with placeholders so input is always treated as data. Never build SQL with f-strings, format, percent or plus concatenation. Use an ORM safely and validate input.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "sqli",
+    "title": "SQL Injection (OWASP A03)",
+    "chunk_id": "4de6d6753d58879a56267fb2c412e7abb37d247156ddf5351c5f1a9b65a81ccd"
+  },
+  {
+    "text": "XSS occurs when untrusted data is rendered into HTML without escaping. Use template auto-escaping, avoid innerHTML, the safe filter, Markup and render_template_string with user input. Apply output encoding and a Content-Security-Policy header.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "xss",
+    "title": "Cross-Site Scripting (OWASP A03)",
+    "chunk_id": "8d7827ed7e2a82d3039d467f9d48b468b060b3c61e3a044717d9bc9dcbf5e2ba"
+  },
+  {
+    "text": "Passwords, API keys and tokens must never be committed in source code. Load them from environment variables or a secrets manager such as Vault or AWS Secrets Manager, rotate leaked credentials immediately and scan history with a secret scanner.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "secrets",
+    "title": "Hardcoded Secrets (OWASP A02/A07)",
+    "chunk_id": "cbcf68b0d17d06326f429c966c34786b726c0552de18f68d427e4ad1d9fe24a3"
+  },
+  {
+    "text": "Passing user input to os.system, shell=True or Runtime.exec lets attackers run arbitrary commands. Use subprocess with an argument list, shell=False, allow-list validation, and avoid invoking a shell at all where possible.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "cmdi",
+    "title": "Command Injection (OWASP A03)",
+    "chunk_id": "257c5aecf04dfd279b810e42aec3482e24624b5cac1bf6ac69678d44f2f6f426"
+  },
+  {
+    "text": "eval and exec run arbitrary code. Replace with ast.literal_eval for literals, a dispatch dictionary, or a purpose built parser. Never evaluate untrusted input.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "eval",
+    "title": "Dynamic Code Execution",
+    "chunk_id": "21a8b5def4aedaf71a34a3dec935625b7e5caadd585a4d4149853e2b4de425cc"
+  },
+  {
+    "text": "Pickle, yaml.load and Java ObjectInputStream can execute code while deserializing untrusted data. Use JSON, yaml.safe_load, or Java serialization filters and signed payloads.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "deser",
+    "title": "Insecure Deserialization (OWASP A08)",
+    "chunk_id": "ecc29ca9fe52a6202b40544d7afc845ae4d40af6c9e5440fe143296528d07a8a"
+  },
+  {
+    "text": "MD5 and SHA-1 are broken for security use. Hash passwords with bcrypt, scrypt or argon2 with a salt, and use SHA-256 or stronger for integrity. Use TLS and never disable certificate verification.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "crypto",
+    "title": "Weak Cryptography (OWASP A02)",
+    "chunk_id": "95677e49f9edc60a6838a2755d6633fc5da70d56b99bedb2509c076fc4b1bd47"
+  },
+  {
+    "text": "CSRF tricks a logged in browser into sending state changing requests. Use anti-CSRF tokens, SameSite cookies, and do not disable framework CSRF protection or use csrf_exempt without a strong reason.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "csrf",
+    "title": "Cross-Site Request Forgery (OWASP A01)",
+    "chunk_id": "8afa7498658d497bd88eaddcec9bafbf0ddf2b9da2422bce04584c59a43f56c2"
+  },
+  {
+    "text": "Every sensitive endpoint such as admin or delete must enforce authentication and authorization on the server side. Use decorators like login_required or role checks, deny by default, and verify object ownership to prevent IDOR.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "access",
+    "title": "Broken Access Control (OWASP A01)",
+    "chunk_id": "287e97ee58782c82992f66e3efa09ea4b489da6f816f2d93978493cc25507f45"
+  },
+  {
+    "text": "Debug mode exposes stack traces and an interactive console in production. Disable debug, restrict error details, and set secure headers.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "config",
+    "title": "Security Misconfiguration (OWASP A05)",
+    "chunk_id": "1c3c239ec129c2b1beb2ab15d2a6f70456ec379add4b2949a29189033caea252"
+  },
+  {
+    "text": "Setting verify=False or trusting all certificates allows man in the middle attacks. Keep certificate verification enabled and pin a CA bundle when needed.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "tls",
+    "title": "Disabled TLS Verification",
+    "chunk_id": "8aac3b108e386c51349fa2f3987fc7ad968c8d66c8aac279a1fba88a5a6cca35"
+  },
+  {
+    "text": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "smell",
+    "title": "Code Smells and Complexity",
+    "chunk_id": "a35bcee16d500c6b98cb842ad80e607e5f8eba7fd1715f0c6c798a73c5495df2"
+  },
+  {
+    "text": "Do not use bare except or catch generic Exception and swallow it. Catch specific exceptions, log the error with context, and re-raise when you cannot handle it.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "except",
+    "title": "Exception Handling Best Practice",
+    "chunk_id": "33a6346172f3441e2785fc782e91fffad9babae7bcfd6063d7fdf5413eb257a6"
+  },
+  {
+    "text": "A mutable default such as a list or dict is created once and shared between calls. Use None as the default and create the object inside the function.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "mutable",
+    "title": "Mutable Default Arguments",
+    "chunk_id": "9fc888d9b38bb6871eb3173f35e57276d33f3d63ee0466ec1f7f50e934804143"
+  },
+  {
+    "text": "gets, strcpy, strcat and sprintf do not check buffer sizes and cause buffer overflows. Use fgets, snprintf, strncpy or strlcpy with explicit sizes, check lengths, and never pass user input as a printf format string; use printf with a format literal.",
+    "source": "Built-in secure coding guide",
+    "page": null,
+    "category": "memory",
+    "title": "Unsafe C/C++ memory functions (CWE-120)",
+    "chunk_id": "14f86183a0d1f33bdda98872c78dcb112c31456be57770c68a646588ee79b71a"
+  },
+  {
+    "text": "# OWASP Top 10:2025 (summary). Ref: https://owasp.org/Top10/\nA01 Broken Access Control (includes SSRF). A02 Security Misconfiguration. A03 Software Supply Chain Failures. A04 Cryptographic Failures. A05 Injection. A06 Insecure Design. A07 Authentication Failures. A08 Software or Data Integrity Failures. A09 Security Logging and Alerting Failures. A10 Mishandling of Exceptional Conditions.",
+    "source": "01_owasp_top10_2025.md",
+    "page": null,
+    "category": "secure-coding",
+    "title": "01_owasp_top10_2025",
+    "chunk_id": "db27c12eeeef57b2b6d376355ae51dfe855645acb6837ca6a71a8ff076478142"
+  },
+  {
+    "text": "# SQL injection (CWE-89). Ref: https://cheatsheetseries.owasp.org/\nSQL injection happens when untrusted input is concatenated into a query. Prevent it with parameterized queries or prepared statements. Python: cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,)). Java: PreparedStatement with ? and setString.\n\n# Command injection (CWE-78)\nNever build shell commands from user input. Python: subprocess.run([\"cat\", filename], check=True) without shell=True, and validate the filename. Java: ProcessBuilder with separate arguments.",
+    "source": "02_injection.md",
+    "page": null,
+    "category": "secure-coding",
+    "title": "02_injection",
+    "chunk_id": "6d2288722a5d5de4621b444e2c29e3641ba94eb5fdaf297d8585c8d68e48243d"
+  },
+  {
+    "text": "# Cross-site scripting XSS (CWE-79)\nEncode output for its context, keep template auto-escaping on, avoid innerHTML with user data, add Content Security Policy.\n\n# Cross-site request forgery CSRF (CWE-352)\nProtect state-changing requests with anti-CSRF tokens and SameSite cookies.\n\n# Server-side request forgery SSRF (CWE-918)\nAllowlist destination hosts, block private and metadata IP ranges, do not follow redirects blindly.\n\n# Path traversal (CWE-22)\nResolve the canonical path and confirm it stays inside the allowed base directory.\n\n# Broken access control (CWE-862)\nDeny by default and check authorization on the server for every request and object.",
+    "source": "03_web.md",
+    "page": null,
+    "category": "secure-coding",
+    "title": "03_web",
+    "chunk_id": "933cf8fb809809693a0962e972fdfc8f04bdf1fe8d9a3b2fd9d49024a805beae"
+  },
+  {
+    "text": "# Hardcoded secrets (CWE-798)\nDo not store passwords or API keys in source code. Read them from environment variables or a secrets manager and rotate any exposed key.\n\n# Weak password hashing (CWE-328, CWE-916)\nMD5 and SHA-1 are unsafe for passwords. Use Argon2id, scrypt or bcrypt with a per-user salt.\n\n# Insecure deserialization (CWE-502)\nDo not load untrusted data with pickle or Java native serialization. Use JSON with schema validation.\n\n# Disabled TLS verification (CWE-295)\nNever set verify=False or trust all certificates.",
+    "source": "04_secrets_crypto.md",
+    "page": null,
+    "category": "secure-coding",
+    "title": "04_secrets_crypto",
+    "chunk_id": "282f30a028abf5f6d5b34671c9e4b1d84a0bdccecfb1a328c75022fabba498b2"
+  },
+  {
+    "text": "# Code smells and complexity\nLong functions, deep nesting, duplicated logic and high cyclomatic complexity make code hard to test. Extract small functions, use guard clauses, give one responsibility per class.\n\n# Exception handling\nDo not use empty or bare except blocks. Catch specific exceptions, log without secrets, and fail closed.",
+    "source": "05_code_quality.md",
+    "page": null,
+    "category": "secure-coding",
+    "title": "05_code_quality",
+    "chunk_id": "e4d8831b5e1a06c820c247b409d9ca7e989efa05bd4fe766c4ced6aad1ecd001"
+  }
+]

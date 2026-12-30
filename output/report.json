@@ -1,0 +1,235 @@
+{
+  "project": "AI Code Review & Security Analysis Agent",
+  "language": "python",
+  "verdict": "BLOCKED - CRITICAL SECURITY ISSUES",
+  "counts": {
+    "CRITICAL": 2,
+    "HIGH": 2,
+    "MEDIUM": 1,
+    "LOW": 4,
+    "security_score": 21,
+    "quality_score": 96,
+    "security_findings": 5,
+    "quality_findings": 4,
+    "total_findings": 9
+  },
+  "findings": [
+    {
+      "agent": "Security",
+      "rule": "sqli",
+      "title": "SQL Injection",
+      "severity": "CRITICAL",
+      "score": 9.5,
+      "line": 5,
+      "message": "cursor.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")",
+      "kb": "sqli",
+      "confidence": "Medium",
+      "kind": "heuristic",
+      "cwe": "CWE-89",
+      "owasp": "A03 Injection",
+      "id": 1,
+      "guidance": "SQL injection happens when user input is concatenated or formatted into a query string. Use parameterized queries or prepared statements with placeholders so input is always treated as data. Never build SQL with f-strings, format, percent or plus concatenation. Use an ORM safely and validate input.",
+      "before": "cur.execute(\"SELECT * FROM users WHERE id = %s\" % uid)",
+      "after": "cur.execute(\"SELECT * FROM users WHERE id = %s\", (uid,))",
+      "wrong_lines": {
+        "5": "    cursor.execute(\"SELECT * FROM users WHERE name = '\" + name + \"'\")"
+      },
+      "fix_status": "auto",
+      "caveat": "Values are bound as parameters ('%s' placeholder; use '%s' for psycopg2/MySQL, '?' for sqlite3). Query logic unchanged.",
+      "fixed_lines": {
+        "5": "    cursor.execute(\"SELECT * FROM users WHERE name = %s\", (name,))"
+      }
+    },
+    {
+      "agent": "Security",
+      "rule": "cmdi",
+      "title": "Command Injection",
+      "severity": "CRITICAL",
+      "score": 9.5,
+      "line": 8,
+      "message": "os.system(\"cat \" + filename)",
+      "kb": "cmdi",
+      "confidence": "High",
+      "kind": "heuristic",
+      "cwe": "CWE-78",
+      "owasp": "A03 Injection",
+      "id": 2,
+      "guidance": "Passing user input to os.system, shell=True or Runtime.exec lets attackers run arbitrary commands. Use subprocess with an argument list, shell=False, allow-list validation, and avoid invoking a shell at all where possible.",
+      "before": "os.system(\"ping \" + host)",
+      "after": "subprocess.run([\"ping\", \"-c\", \"1\", host], check=True)",
+      "wrong_lines": {
+        "8": "    os.system(\"cat \" + filename)"
+      },
+      "fix_status": "manual",
+      "caveat": "",
+      "fixed_lines": {}
+    },
+    {
+      "agent": "Security",
+      "rule": "secret",
+      "title": "Hardcoded Secret",
+      "severity": "HIGH",
+      "score": 7.5,
+      "line": 2,
+      "message": "API_KEY = \"demo-not-a-real-key-123\"",
+      "kb": "secrets",
+      "confidence": "Medium",
+      "kind": "heuristic",
+      "cwe": "CWE-798",
+      "owasp": "A07 Auth Failures",
+      "id": 3,
+      "guidance": "Passwords, API keys and tokens must never be committed in source code. Load them from environment variables or a secrets manager such as Vault or AWS Secrets Manager, rotate leaked credentials immediately and scan history with a secret scanner.",
+      "before": "API_KEY = \"sk-12345\"",
+      "after": "API_KEY = os.environ[\"API_KEY\"]",
+      "wrong_lines": {
+        "2": "API_KEY = \"demo-not-a-real-key-123\""
+      },
+      "fix_status": "auto",
+      "caveat": "Secret moved to an environment variable; rotate the leaked value.",
+      "fixed_lines": {
+        "2": "API_KEY = os.environ.get(\"API_KEY\", \"\")"
+      }
+    },
+    {
+      "agent": "Security",
+      "rule": "deser",
+      "title": "Insecure Deserialization",
+      "severity": "HIGH",
+      "score": 7.5,
+      "line": 11,
+      "message": "return pickle.loads(blob)",
+      "kb": "deser",
+      "confidence": "High",
+      "kind": "heuristic",
+      "cwe": "CWE-502",
+      "owasp": "A08 Integrity Failures",
+      "id": 4,
+      "guidance": "Pickle, yaml.load and Java ObjectInputStream can execute code while deserializing untrusted data. Use JSON, yaml.safe_load, or Java serialization filters and signed payloads.",
+      "before": "pickle.loads(data)",
+      "after": "json.loads(data)  # only valid if the payload is plain JSON; otherwise sign and validate it",
+      "wrong_lines": {
+        "11": "    return pickle.loads(blob)"
+      },
+      "fix_status": "auto",
+      "caveat": "Valid only if the data is plain JSON; otherwise sign and validate the payload.",
+      "fixed_lines": {
+        "11": "    return json.loads(blob)"
+      }
+    },
+    {
+      "agent": "Security",
+      "rule": "crypto",
+      "title": "Weak Hash Algorithm",
+      "severity": "MEDIUM",
+      "score": 5.0,
+      "line": 14,
+      "message": "return hashlib.md5(password.encode()).hexdigest()",
+      "kb": "crypto",
+      "confidence": "High",
+      "kind": "heuristic",
+      "cwe": "CWE-328",
+      "owasp": "A02 Crypto Failures",
+      "id": 5,
+      "guidance": "MD5 and SHA-1 are broken for security use. Hash passwords with bcrypt, scrypt or argon2 with a salt, and use SHA-256 or stronger for integrity. Use TLS and never disable certificate verification.",
+      "before": "hashlib.md5(pw).hexdigest()",
+      "after": "bcrypt.hashpw(pw, bcrypt.gensalt())  # or hashlib.sha256 for integrity checks",
+      "wrong_lines": {
+        "14": "    return hashlib.md5(password.encode()).hexdigest()"
+      },
+      "fix_status": "auto",
+      "caveat": "For passwords use bcrypt/argon2, not a bare hash.",
+      "fixed_lines": {
+        "14": "    return hashlib.sha256(password.encode()).hexdigest()"
+      }
+    },
+    {
+      "agent": "CodeAnalysis",
+      "rule": "no-docstring",
+      "title": "Function 'get_user' has no docstring",
+      "severity": "LOW",
+      "score": 2.0,
+      "line": 4,
+      "message": "Add a short docstring.",
+      "kb": "smell",
+      "confidence": "Medium",
+      "kind": "potential",
+      "cwe": "",
+      "owasp": "",
+      "id": 6,
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "wrong_lines": {
+        "4": "def get_user(cursor, name):"
+      },
+      "fix_status": "manual",
+      "caveat": "",
+      "fixed_lines": {}
+    },
+    {
+      "agent": "CodeAnalysis",
+      "rule": "no-docstring",
+      "title": "Function 'show' has no docstring",
+      "severity": "LOW",
+      "score": 2.0,
+      "line": 7,
+      "message": "Add a short docstring.",
+      "kb": "smell",
+      "confidence": "Medium",
+      "kind": "potential",
+      "cwe": "",
+      "owasp": "",
+      "id": 7,
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "wrong_lines": {
+        "7": "def show(filename):"
+      },
+      "fix_status": "manual",
+      "caveat": "",
+      "fixed_lines": {}
+    },
+    {
+      "agent": "CodeAnalysis",
+      "rule": "no-docstring",
+      "title": "Function 'load' has no docstring",
+      "severity": "LOW",
+      "score": 2.0,
+      "line": 10,
+      "message": "Add a short docstring.",
+      "kb": "smell",
+      "confidence": "Medium",
+      "kind": "potential",
+      "cwe": "",
+      "owasp": "",
+      "id": 8,
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "wrong_lines": {
+        "10": "def load(blob):"
+      },
+      "fix_status": "manual",
+      "caveat": "",
+      "fixed_lines": {}
+    },
+    {
+      "agent": "CodeAnalysis",
+      "rule": "no-docstring",
+      "title": "Function 'hash_pw' has no docstring",
+      "severity": "LOW",
+      "score": 2.0,
+      "line": 13,
+      "message": "Add a short docstring.",
+      "kb": "smell",
+      "confidence": "Medium",
+      "kind": "potential",
+      "cwe": "",
+      "owasp": "",
+      "id": 9,
+      "guidance": "Long functions, many parameters, deep nesting and high cyclomatic complexity make code hard to test. Apply extract method, single responsibility, early returns and keep functions under about 40 lines with complexity under 10.",
+      "wrong_lines": {
+        "13": "def hash_pw(password):"
+      },
+      "fix_status": "manual",
+      "caveat": "",
+      "fixed_lines": {}
+    }
+  ],
+  "generated_at": "2026-12-23T12:27:41.542532+00:00"
+}
